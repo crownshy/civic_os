@@ -23,7 +23,7 @@
 	let { children, data } = $props();
 
 	// Signed-out pages render bare, without the sidebar.
-	const isAuthPage = $derived(['/login', '/signup', '/welcome'].includes(page.url.pathname));
+	const isAuthPage = $derived(['/login', '/signup', '/welcome', "/set-password"].includes(page.url.pathname));
 	const hostsLink = $derived(toHostsLink(data?.hostAccess ?? NO_HOST_ACCESS));
 	const viewer = $derived(data?.viewer ?? null);
 	// Nav highlights follow the destination while it loads, so a click registers
