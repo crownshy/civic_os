@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { type IconProps } from '@lucide/svelte';
 	import { type Component, type Snippet } from 'svelte';
+	import { slide } from 'svelte/transition';
 
 	type Props = {
 		children: Snippet;
@@ -40,6 +41,7 @@
 		color
 	)}"
 	aria-live="polite"
+	transition:slide={{ duration: 300, axis: 'y' }}
 >
 	{#if Icon}
 		<div class="rounded-full {iconStyleFromColor(color)} p-1">

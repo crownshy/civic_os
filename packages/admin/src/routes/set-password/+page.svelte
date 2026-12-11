@@ -62,11 +62,11 @@
 			})
 		);
 
-		// if (passwordReset.err !== null) {
-		// 	formState = FormState.IDLE;
-		// 	errorMessage = `Couldn't update password: ${passwordReset.err.message}`;
-		// 	return;
-		// }
+		if (passwordReset.err !== null) {
+			formState = FormState.IDLE;
+			errorMessage = `Couldn't update password: ${passwordReset.err.message}`;
+			return;
+		}
 
 		formState = FormState.SUCCESS;
 
@@ -104,7 +104,7 @@
 		}}
 	>
 		{#if formState === FormState.SUCCESS}
-			<Callout color="emerald" icon={Check}>Password set, redirecting...</Callout>
+			<Callout color="green" icon={Check}>Password set, redirecting...</Callout>
 		{/if}
 		<h1 class="text-xl font-bold">Set new password</h1>
 		<label>
