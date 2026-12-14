@@ -59,3 +59,11 @@ export function uploadToSignedUrl(
 		xhr.send(file);
 	});
 }
+
+export async function sleep(ms: number) {
+	return new Promise((res) => {
+		setTimeout(() => {
+			res(true);
+		}, ms);
+	});
+}

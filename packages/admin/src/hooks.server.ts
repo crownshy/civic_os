@@ -17,7 +17,7 @@ async function withoutLinkHeader(response: Response | Promise<Response>) {
 	return res;
 }
 
-const PUBLIC_PATHS = ['/login', '/logout', '/signup', '/welcome'];
+const PUBLIC_PATHS = ['/login', '/logout', '/signup', '/welcome', '/set-password'];
 const PUBLIC_PREFIXES = ['/_app/', '/favicon'];
 
 const adminCache = createAdminCache();
