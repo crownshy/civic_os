@@ -1,4 +1,5 @@
 import { POLIS_VOTE_VALUES, type PolisVote } from './polis-api.svelte';
+import { POLIS_LIST_TIMEOUT_MS, POLIS_READ_TIMEOUT_MS, polisFetch } from './polis-fetch';
 
 /** One statement in a poll, as the question page lists it. */
 export interface ListedStatement {
@@ -23,8 +24,10 @@ export async function listStatements(
 	polisId: string
 ): Promise<ListedStatement[] | null> {
 	try {
-		const response = await fetchFn(
-			`${baseUrl}/api/v3/comments?conversation_id=${encodeURIComponent(polisId)}&moderation=true&include_social=false`
+		const response = await polisFetch(
+			`${baseUrl}/api/v3/comments?conversation_id=${encodeURIComponent(polisId)}&moderation=true&include_social=false`,
+			{ timeoutMs: POLIS_LIST_TIMEOUT_MS },
+			fetchFn
 		);
 		if (!response.ok) throw new Error(`comments failed: ${response.status}`);
 		const rows: unknown = await response.json();
@@ -58,9 +61,9 @@ export async function readOwnVotes(
 	if (pid === undefined) return votes;
 
 	try {
-		const response = await fetch(
+		const response = await polisFetch(
 			`${baseUrl}/api/v3/votes?conversation_id=${encodeURIComponent(polisId)}&pid=${pid}`,
-			{ credentials: 'include' }
+			{ credentials: 'include', timeoutMs: POLIS_READ_TIMEOUT_MS }
 		);
 		if (!response.ok) throw new Error(`votes failed: ${response.status}`);
 		const rows: unknown = await response.json();

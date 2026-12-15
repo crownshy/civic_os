@@ -1,4 +1,5 @@
 import { config } from './api';
+import { POLIS_READ_TIMEOUT_MS, POLIS_WRITE_TIMEOUT_MS, polisFetch } from './polis-fetch';
 
 export type PolisVote = 'agree' | 'disagree' | 'pass';
 
@@ -37,6 +38,7 @@ export default class PolisApi {
 	lang: string;
 	baseUrl: string;
 	pid = $state<number | undefined>(undefined);
+	#lookup: Promise<void> | undefined;
 
 	constructor(
 		userId: string,
@@ -59,14 +61,27 @@ export default class PolisApi {
 	 * Browser only: the component that owns this calls it on mount.
 	 */
 	async start() {
-		if (this.pid === undefined) await this.tryToGetPidForXid();
+		await this.identify();
 		await this.fetchNextStatement();
 	}
 
-	async tryToGetPidForXid() {
+	/**
+	 * Settle who this participant is in the poll. Votes and statements wait on
+	 * it, so neither can reach Polis while it is still creating the participant.
+	 * Looks up once and never rejects: if Polis would not say, the xid on the
+	 * first vote identifies them instead.
+	 */
+	identify(): Promise<void> {
+		if (this.pid !== undefined) return Promise.resolve();
+		this.#lookup ??= this.#lookUpPid();
+		return this.#lookup;
+	}
+
+	async #lookUpPid() {
 		try {
-			const r = await fetch(
-				`${this.baseUrl}/api/v3/participationInit?conversation_id=${this.polisId}&xid=${this.userId}`
+			const r = await polisFetch(
+				`${this.baseUrl}/api/v3/participationInit?conversation_id=${this.polisId}&xid=${this.userId}`,
+				{ timeoutMs: POLIS_READ_TIMEOUT_MS }
 			);
 			if (!r.ok) throw new Error(`participationInit failed: ${r.status}`);
 			const data = await r.json();
@@ -91,7 +106,7 @@ export default class PolisApi {
 
 		const url = `${this.baseUrl}/api/v3/nextComment?conversation_id=${this.polisId}${pidParam}`;
 
-		return fetch(url, { credentials: 'include' })
+		return polisFetch(url, { credentials: 'include', timeoutMs: POLIS_READ_TIMEOUT_MS })
 			.then((s) => {
 				if (!s.ok) throw new Error(`nextComment failed: ${s.status}`);
 				return s.json();
@@ -128,10 +143,12 @@ export default class PolisApi {
 		this._loading = true;
 		this._error = undefined;
 
+		await this.identify();
 		const authType = this.pid ? { pid: this.pid } : { xid: this.userId };
 
 		try {
-			const r = await fetch(`${this.baseUrl}/api/v3/comments`, {
+			const r = await polisFetch(`${this.baseUrl}/api/v3/comments`, {
+				timeoutMs: POLIS_WRITE_TIMEOUT_MS,
 				method: 'POST',
 				credentials: 'include',
 				headers: { 'Content-Type': 'application/json' },
@@ -183,10 +200,12 @@ export default class PolisApi {
 		this._loading = true;
 		this._error = undefined;
 
+		await this.identify();
 		const authType = this.pid ? { pid: this.pid } : { xid: this.userId };
 
 		try {
-			const r = await fetch(`${this.baseUrl}/api/v3/votes`, {
+			const r = await polisFetch(`${this.baseUrl}/api/v3/votes`, {
+				timeoutMs: POLIS_WRITE_TIMEOUT_MS,
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				credentials: 'include',

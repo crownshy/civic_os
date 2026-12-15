@@ -58,8 +58,15 @@ export class MixedFeed {
 		);
 	}
 
-	/** Browser only. Draws the first statement as soon as any poll has one. */
+	/**
+	 * Browser only. Draws the first statement as soon as any poll has one.
+	 *
+	 * The first poll's lookup goes ahead alone. Every poll shares one xid, and a
+	 * new participant looked up in all of them at once can be created in Polis
+	 * several times over.
+	 */
 	async start() {
+		await this.sources[0]?.polis.identify();
 		await Promise.all(
 			this.sources.map(async (source) => {
 				await source.polis.start();

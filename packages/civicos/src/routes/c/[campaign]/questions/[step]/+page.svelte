@@ -36,7 +36,7 @@
 	let composing = $state(false);
 
 	onMount(async () => {
-		await polis.tryToGetPidForXid();
+		await polis.identify();
 		const own = await readOwnVotes(polisBaseUrl(poll), poll.polisId, polis.participantId);
 		for (const [tid, vote] of own) votes.set(tid, vote);
 	});
