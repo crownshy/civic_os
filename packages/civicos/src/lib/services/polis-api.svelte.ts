@@ -1,5 +1,10 @@
 import { config } from './api';
 
+export type PolisVote = 'agree' | 'disagree' | 'pass';
+
+/** Polis counts agreement as -1, which is the opposite of what reads naturally. */
+export const POLIS_VOTE_VALUES: Record<PolisVote, number> = { agree: -1, disagree: 1, pass: 0 };
+
 export type PolisStatement = {
 	txt: string;
 	tid: number;
@@ -55,7 +60,7 @@ export default class PolisApi {
 	 */
 	async start() {
 		if (this.pid === undefined) await this.tryToGetPidForXid();
-		this.fetchNextStatement();
+		await this.fetchNextStatement();
 	}
 
 	async tryToGetPidForXid() {
@@ -75,7 +80,8 @@ export default class PolisApi {
 		}
 	}
 
-	fetchNextStatement() {
+	/** Resolves once the next statement, or the lack of one, is in. Never rejects. */
+	fetchNextStatement(): Promise<void> {
 		this._loading = true;
 		this._error = undefined;
 
@@ -85,7 +91,7 @@ export default class PolisApi {
 
 		const url = `${this.baseUrl}/api/v3/nextComment?conversation_id=${this.polisId}${pidParam}`;
 
-		fetch(url, { credentials: 'include' })
+		return fetch(url, { credentials: 'include' })
 			.then((s) => {
 				if (!s.ok) throw new Error(`nextComment failed: ${s.status}`);
 				return s.json();
@@ -157,17 +163,25 @@ export default class PolisApi {
 	 * Resolves to whether Polis recorded the vote. On failure the current
 	 * statement stays up, so the participant can vote on it again.
 	 */
-	async submitVote(vote: 'agree' | 'disagree' | 'pass'): Promise<boolean> {
+	async submitVote(vote: PolisVote): Promise<boolean> {
 		if (!this.currentStatement) {
 			console.error('[PolisApi] No current statement to vote on');
 			return false;
 		}
+		if (!(await this.voteOn(this.currentStatement.tid, vote))) return false;
 
-		const votedTid = this.currentStatement.tid;
+		this.fetchNextStatement();
+		return true;
+	}
+
+	/**
+	 * Vote on any statement in this poll, not only the one `nextComment` served,
+	 * and leave the current statement where it is. Resolves to whether Polis
+	 * recorded it.
+	 */
+	async voteOn(tid: number, vote: PolisVote): Promise<boolean> {
 		this._loading = true;
 		this._error = undefined;
-
-		const voteValue = { agree: -1, disagree: 1, pass: 0 }[vote];
 
 		const authType = this.pid ? { pid: this.pid } : { xid: this.userId };
 
@@ -179,8 +193,8 @@ export default class PolisApi {
 				body: JSON.stringify({
 					agid: 1,
 					conversation_id: this.polisId,
-					tid: votedTid,
-					vote: voteValue,
+					tid,
+					vote: POLIS_VOTE_VALUES[vote],
 					high_priority: false,
 					lang: this.lang,
 					...authType
@@ -191,15 +205,14 @@ export default class PolisApi {
 			if (typeof data.currentPid === 'number') {
 				this.pid = data.currentPid;
 			}
+			return true;
 		} catch (err) {
 			console.error('[PolisApi] Failed to submit vote:', err);
 			this._error = err instanceof Error ? err.message : String(err);
-			this._loading = false;
 			return false;
+		} finally {
+			this._loading = false;
 		}
-
-		this.fetchNextStatement();
-		return true;
 	}
 
 	get currentStatement() {

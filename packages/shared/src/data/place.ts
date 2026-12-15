@@ -179,7 +179,12 @@ export function campaignPath(campaignSlug: string | undefined, ...rest: string[]
 }
 
 /** The pages under a Campaign, for `campaignPath(slug, CAMPAIGN_PAGES.poll)`. */
-export const CAMPAIGN_PAGES = { poll: 'poll', events: 'events', report: 'report' } as const;
+export const CAMPAIGN_PAGES = {
+	poll: 'poll',
+	events: 'events',
+	report: 'report',
+	questions: 'questions'
+} as const;
 
 /**
  * The organizations a Campaign is hosted by, mirrored onto the Conversation

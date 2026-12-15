@@ -61,6 +61,7 @@ export interface FooterLink {
 export function footerLinks(campaignSlug: string | undefined): FooterLink[] {
 	return [
 		{ label: 'Take the Open Poll', href: campaignPath(campaignSlug, CAMPAIGN_PAGES.poll) },
+		{ label: 'Community Q&A', href: campaignPath(campaignSlug, CAMPAIGN_PAGES.questions) },
 		...FOOTER_LINKS
 	];
 }

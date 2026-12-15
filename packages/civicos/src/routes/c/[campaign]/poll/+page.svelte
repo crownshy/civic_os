@@ -20,6 +20,7 @@
 	import { BATCH_SIZE, recordVote, resumeProgress } from '$lib/utils/poll-checkpoints';
 	import PolisApi from '$lib/services/polis-api.svelte';
 	import { session } from '$lib/services/session.svelte';
+	import { fileStatementAux } from '$lib/services/statement-aux';
 	import { enterCampaign, type JoinContext } from '$lib/services/join';
 	import type { KnownParticipant } from '$lib/services/participant';
 	import {
@@ -29,9 +30,9 @@
 		type AboutYouQuestion,
 		type AnswerDrafts
 	} from '$lib/services/demographics';
-	import VotingScreen from './VotingScreen.svelte';
-	import VotingSkeleton from './VotingSkeleton.svelte';
-	import ComposeScreen from './ComposeScreen.svelte';
+	import VotingScreen from '$lib/components/voting/VotingScreen.svelte';
+	import VotingSkeleton from '$lib/components/voting/VotingSkeleton.svelte';
+	import ComposeScreen from '$lib/components/compose/ComposeScreen.svelte';
 	import DidYouKnowScreen from './DidYouKnowScreen.svelte';
 	import AboutYouScreen from './AboutYouScreen.svelte';
 	import CheckpointScreen, { type CheckpointVariant } from './CheckpointScreen.svelte';
@@ -315,12 +316,6 @@
 		return true;
 	}
 
-	/**
-	 * File the statement in comhairle's `statement_aux` table, which is what admin
-	 * moderation lists; Polis alone does not put it there. Same call comhairle's own
-	 * embed makes. A failure only delays the row until admin's "Sync from Polis",
-	 * so it is logged and the participant carries on.
-	 */
 	async function createStatementAux(
 		statement: { tid: number; pid: number },
 		text: string,
@@ -330,20 +325,13 @@
 			console.warn('[contribute] No Polis workflow step; statement waits for a sync');
 			return;
 		}
-		try {
-			await page.data.api.PolisCreateStatementAux({
-				workflow_step_id: polisWorkflowStepId,
-				zid: statement.pid,
-				polis_conversation_id: polisId,
-				polis_statement_id: statement.tid,
-				statement_text: text,
-				is_seed: false,
-				themes: [],
-				visible_statement_when_submitted: visibleTid?.toString() ?? null
-			});
-		} catch (e) {
-			console.error('[contribute] Failed to create statement aux:', e);
-		}
+		await fileStatementAux(page.data.api, {
+			workflowStepId: polisWorkflowStepId,
+			polisId,
+			...statement,
+			text,
+			visibleTid
+		});
 	}
 
 	// Only reachable while Polis still has a statement to show: the end screen

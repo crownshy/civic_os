@@ -32,7 +32,7 @@
 	import JoinSkeleton from './JoinSkeleton.svelte';
 	import JoinSheet from './JoinSheet.svelte';
 	import PollClosedNotice from './PollClosedNotice.svelte';
-	import VotingSkeleton from './poll/VotingSkeleton.svelte';
+	import VotingSkeleton from '$lib/components/voting/VotingSkeleton.svelte';
 
 	// Derived, not captured: a client-side move to another Campaign, or an
 	// `invalidate('civicos:conversation')` after a Host edit, keeps this component
