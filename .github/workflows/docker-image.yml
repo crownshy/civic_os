@@ -62,14 +62,26 @@ jobs:
         with:
           push: true
           tags: crownshy/civic_os_stage:${{github.sha}}
+      - name: Mint bloom_charts token
+        id: gitops-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.GITOPS_APP_ID }}
+          private-key: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
+          owner: theBLOOMproject
+          repositories: bloom_charts
+          permission-contents: write
       - name: Update GitOps manifests
+        env:
+          GITOPS_TOKEN: ${{ steps.gitops-token.outputs.token }}
+          BOT_NAME: ${{ steps.gitops-token.outputs.app-slug }}[bot]
         run: |
-            git clone https://${{ secrets.GITOPS_TOKEN }}@github.com/theBLOOMproject/bloom_charts.git
+            git clone "https://x-access-token:${GITOPS_TOKEN}@github.com/theBLOOMproject/bloom_charts.git"
             cd bloom_charts
             sed -i "s|^dockerTag:.*|dockerTag: \"${{ github.sha }}\"|" civic-os/values-staging.yaml
             git add .
-            git config --global user.email "stuart.lynn@gmail.com"
-            git config --global user.name "Stuart Lynn"
+            git config --global user.email "${BOT_NAME}@users.noreply.github.com"
+            git config --global user.name "${BOT_NAME}"
             git commit -m "Updating civic-os-staging image tag to ${{ github.sha }}"
             git push
   build-and-run-main:
@@ -97,14 +109,26 @@ jobs:
         with:
           push: true
           tags: crownshy/civic_os:${{github.sha}}
+      - name: Mint bloom_charts token
+        id: gitops-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.GITOPS_APP_ID }}
+          private-key: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
+          owner: theBLOOMproject
+          repositories: bloom_charts
+          permission-contents: write
       - name: Update GitOps manifests
+        env:
+          GITOPS_TOKEN: ${{ steps.gitops-token.outputs.token }}
+          BOT_NAME: ${{ steps.gitops-token.outputs.app-slug }}[bot]
         run: |
-          git clone https://${{ secrets.GITOPS_TOKEN }}@github.com/theBLOOMproject/bloom_charts.git
+          git clone "https://x-access-token:${GITOPS_TOKEN}@github.com/theBLOOMproject/bloom_charts.git"
           cd bloom_charts
           sed -i "s|^dockerTag:.*|dockerTag: \"${{ github.sha }}\"|" civic-os/values.yaml
           git add .
-          git config --global user.email "stuart.lynn@gmail.com"
-          git config --global user.name "Stuart Lynn"
+          git config --global user.email "${BOT_NAME}@users.noreply.github.com"
+          git config --global user.name "${BOT_NAME}"
           git commit -m "Updating civic-os image tag to ${{ github.sha }}"
           git push
 
@@ -162,14 +186,26 @@ jobs:
           push: true
           file: ./Dockerfile.admin
           tags: crownshy/civic_os_admin:${{ github.sha }}
+      - name: Mint bloom_charts token
+        id: gitops-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.GITOPS_APP_ID }}
+          private-key: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
+          owner: theBLOOMproject
+          repositories: bloom_charts
+          permission-contents: write
       - name: Update GitOps manifests
+        env:
+          GITOPS_TOKEN: ${{ steps.gitops-token.outputs.token }}
+          BOT_NAME: ${{ steps.gitops-token.outputs.app-slug }}[bot]
         run: |
-          git clone https://${{ secrets.GITOPS_TOKEN }}@github.com/theBLOOMproject/bloom_charts.git
+          git clone "https://x-access-token:${GITOPS_TOKEN}@github.com/theBLOOMproject/bloom_charts.git"
           cd bloom_charts
           sed -i "s|^  dockerTag:.*|  dockerTag: \"${{ github.sha }}\"|" civic-os/values-staging.yaml
           git add .
-          git config --global user.email "stuart.lynn@gmail.com"
-          git config --global user.name "Stuart Lynn"
+          git config --global user.email "${BOT_NAME}@users.noreply.github.com"
+          git config --global user.name "${BOT_NAME}"
           git commit -m "Updating civic-os-admin-staging image tag to ${{ github.sha }}"
           git push
 
@@ -199,14 +235,26 @@ jobs:
           push: true
           file: ./Dockerfile.admin
           tags: crownshy/civic_os_admin:${{ github.sha }}
+      - name: Mint bloom_charts token
+        id: gitops-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.GITOPS_APP_ID }}
+          private-key: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
+          owner: theBLOOMproject
+          repositories: bloom_charts
+          permission-contents: write
       - name: Update GitOps manifests
+        env:
+          GITOPS_TOKEN: ${{ steps.gitops-token.outputs.token }}
+          BOT_NAME: ${{ steps.gitops-token.outputs.app-slug }}[bot]
         run: |
-          git clone https://${{ secrets.GITOPS_TOKEN }}@github.com/theBLOOMproject/bloom_charts.git
+          git clone "https://x-access-token:${GITOPS_TOKEN}@github.com/theBLOOMproject/bloom_charts.git"
           cd bloom_charts
           sed -i "s|^  dockerTag:.*|  dockerTag: \"${{ github.sha }}\"|" civic-os/values.yaml
           git add .
-          git config --global user.email "stuart.lynn@gmail.com"
-          git config --global user.name "Stuart Lynn"
+          git config --global user.email "${BOT_NAME}@users.noreply.github.com"
+          git config --global user.name "${BOT_NAME}"
           git commit -m "Updating civic-os-admin image tag to ${{ github.sha }}"
           git push
 
@@ -239,14 +287,26 @@ jobs:
       # The report has its own chart, so dockerTag is at the top level of its
       # own values file. Anchoring on "^dockerTag:" cannot collide with the
       # civic-os jobs, whose admin block is indented two spaces.
+      - name: Mint bloom_charts token
+        id: gitops-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.GITOPS_APP_ID }}
+          private-key: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
+          owner: theBLOOMproject
+          repositories: bloom_charts
+          permission-contents: write
       - name: Update GitOps manifests
+        env:
+          GITOPS_TOKEN: ${{ steps.gitops-token.outputs.token }}
+          BOT_NAME: ${{ steps.gitops-token.outputs.app-slug }}[bot]
         run: |
-          git clone https://${{ secrets.GITOPS_TOKEN }}@github.com/theBLOOMproject/bloom_charts.git
+          git clone "https://x-access-token:${GITOPS_TOKEN}@github.com/theBLOOMproject/bloom_charts.git"
           cd bloom_charts
           sed -i "s|^dockerTag:.*|dockerTag: \"${{ github.sha }}\"|" report/values-staging.yaml
           git add .
-          git config --global user.email "stuart.lynn@gmail.com"
-          git config --global user.name "Stuart Lynn"
+          git config --global user.email "${BOT_NAME}@users.noreply.github.com"
+          git config --global user.name "${BOT_NAME}"
           git commit -m "Updating report-staging image tag to ${{ github.sha }}"
           git push
 
@@ -276,13 +336,25 @@ jobs:
           push: true
           file: ./Dockerfile.report
           tags: crownshy/civic_os_report:${{ github.sha }}
+      - name: Mint bloom_charts token
+        id: gitops-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.GITOPS_APP_ID }}
+          private-key: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
+          owner: theBLOOMproject
+          repositories: bloom_charts
+          permission-contents: write
       - name: Update GitOps manifests
+        env:
+          GITOPS_TOKEN: ${{ steps.gitops-token.outputs.token }}
+          BOT_NAME: ${{ steps.gitops-token.outputs.app-slug }}[bot]
         run: |
-          git clone https://${{ secrets.GITOPS_TOKEN }}@github.com/theBLOOMproject/bloom_charts.git
+          git clone "https://x-access-token:${GITOPS_TOKEN}@github.com/theBLOOMproject/bloom_charts.git"
           cd bloom_charts
           sed -i "s|^dockerTag:.*|dockerTag: \"${{ github.sha }}\"|" report/values.yaml
           git add .
-          git config --global user.email "stuart.lynn@gmail.com"
-          git config --global user.name "Stuart Lynn"
+          git config --global user.email "${BOT_NAME}@users.noreply.github.com"
+          git config --global user.name "${BOT_NAME}"
           git commit -m "Updating report image tag to ${{ github.sha }}"
           git push
