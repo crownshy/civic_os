@@ -2,41 +2,15 @@ name: docker-image
 
 on:
   push:
-    tags:
-      - 'v*' # Runs only when a new tag starting with 'v' is pushed
     branches:
       - main  # Runs when there is an update to the main branch
       - stage  # Runs when there is an update to the stage branch
   workflow_dispatch:
 
-jobs:
-  # Note: this looks to be unused. There are no tags starting with "v" in the repository.
-  build-and-push-release:
-    if: startsWith(github.ref, 'refs/tags/v') && github.ref_type == 'tag'
-    runs-on: ubuntu-latest
-    environment: base
-    steps:
-      - name: Set Swap Space
-        uses: pierotofy/set-swap-space@master
-        with:
-          swap-size-gb: 10
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Login to Docker Hub
-        uses: docker/login-action@v3
-        with:
-          username: ${{ vars.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-      - name: Build and push
-        uses: docker/build-push-action@v6
-        with:
-          push: true
-          tags: crownshy/civic_os:${{ github.ref_name }}
+env:
+  IMAGE_NAMESPACE: bloomproject
 
+jobs:
   build-and-run-staging:
     if: github.ref == 'refs/heads/stage'
     runs-on: ubuntu-latest
@@ -61,7 +35,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           push: true
-          tags: crownshy/civic_os_stage:${{github.sha}}
+          tags: ${{ env.IMAGE_NAMESPACE }}/civic_os_stage:${{github.sha}}
       - name: Mint bloom_charts token
         id: gitops-token
         uses: actions/create-github-app-token@v2
@@ -108,7 +82,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           push: true
-          tags: crownshy/civic_os:${{github.sha}}
+          tags: ${{ env.IMAGE_NAMESPACE }}/civic_os:${{github.sha}}
       - name: Mint bloom_charts token
         id: gitops-token
         uses: actions/create-github-app-token@v2
@@ -131,34 +105,6 @@ jobs:
           git config --global user.name "${BOT_NAME}"
           git commit -m "Updating civic-os image tag to ${{ github.sha }}"
           git push
-
-  # Note: this looks to be unused. There are no tags starting with "v" in the repository.
-  build-admin-release:
-    if: startsWith(github.ref, 'refs/tags/v') && github.ref_type == 'tag'
-    runs-on: ubuntu-latest
-    environment: base
-    steps:
-      - name: Set Swap Space
-        uses: pierotofy/set-swap-space@master
-        with:
-          swap-size-gb: 10
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Login to Docker Hub
-        uses: docker/login-action@v3
-        with:
-          username: ${{ vars.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-      - name: Build and push admin image (release)
-        uses: docker/build-push-action@v6
-        with:
-          push: true
-          file: ./Dockerfile.admin
-          tags: crownshy/civic_os_admin:${{ github.ref_name }}
 
   build-admin-staging:
     if: github.ref == 'refs/heads/stage'
@@ -185,7 +131,7 @@ jobs:
         with:
           push: true
           file: ./Dockerfile.admin
-          tags: crownshy/civic_os_admin:${{ github.sha }}
+          tags: ${{ env.IMAGE_NAMESPACE }}/civic_os_admin:${{ github.sha }}
       - name: Mint bloom_charts token
         id: gitops-token
         uses: actions/create-github-app-token@v2
@@ -234,7 +180,7 @@ jobs:
         with:
           push: true
           file: ./Dockerfile.admin
-          tags: crownshy/civic_os_admin:${{ github.sha }}
+          tags: ${{ env.IMAGE_NAMESPACE }}/civic_os_admin:${{ github.sha }}
       - name: Mint bloom_charts token
         id: gitops-token
         uses: actions/create-github-app-token@v2
@@ -283,7 +229,7 @@ jobs:
         with:
           push: true
           file: ./Dockerfile.report
-          tags: crownshy/civic_os_report:${{ github.sha }}
+          tags: ${{ env.IMAGE_NAMESPACE }}/civic_os_report:${{ github.sha }}
       # The report has its own chart, so dockerTag is at the top level of its
       # own values file. Anchoring on "^dockerTag:" cannot collide with the
       # civic-os jobs, whose admin block is indented two spaces.
@@ -335,7 +281,7 @@ jobs:
         with:
           push: true
           file: ./Dockerfile.report
-          tags: crownshy/civic_os_report:${{ github.sha }}
+          tags: ${{ env.IMAGE_NAMESPACE }}/civic_os_report:${{ github.sha }}
       - name: Mint bloom_charts token
         id: gitops-token
         uses: actions/create-github-app-token@v2
